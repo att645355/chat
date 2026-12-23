@@ -509,6 +509,7 @@
   function loadProfiles(){
     return api("wa_profiles?select=*").then(function(rows){
       (rows||[]).forEach(function(p){ profiles[p.id] = p; });
+      ensureMyProfile();
       paintHeader();
       if(sheet.classList.contains("open")) paintProfile();
     }).catch(function(){});
@@ -767,12 +768,20 @@
   });
 
   /* ---------- profile sheet ---------- */
-  var sheet = $("profile"), editBox = $("editBox");
+  var sheet = $("profile"), editBox = $("editBox"), pMode = "other";
+  function ensureMyProfile(){
+    if(!ME || profiles[ME]) return;
+    api("wa_profiles?on_conflict=id", {method:"POST",
+      headers:{Prefer:"resolution=merge-duplicates,return=minimal"},
+      body:JSON.stringify({id:ME, name:nameOf(ME)})})
+      .then(function(){ return loadProfiles(); }).catch(function(){});
+  }
   function paintProfile(){
-    var o = OTHER, p = profiles[o] || {};
-    $("pTitle").textContent = "معلومات جهة الاتصال";
-    $("pAv").src = avatarOf(o);
-    $("pName").textContent = nameOf(o);
+    var who = (pMode === "mine") ? ME : OTHER;
+    var p = profiles[who] || {};
+    $("pTitle").textContent = (pMode === "mine") ? "بياناتي" : "معلومات جهة الاتصال";
+    $("pAv").src = avatarOf(who);
+    $("pName").textContent = nameOf(who);
     $("pAbout").textContent = p.about || "";
     $("pAbout2").textContent = p.about || "—";
     $("pPhone").textContent = p.phone || "—";
@@ -793,22 +802,27 @@
       });
     });
   }
-  function openSheet(){ editBox.classList.remove("on"); $("editMineBtn").style.display = ""; paintProfile(); sheet.classList.add("open"); }
+  function openSheet(){
+    pMode = "other";
+    editBox.classList.remove("on");
+    $("editMineBtn").style.display = "";
+    paintProfile();
+    sheet.classList.add("open");
+  }
   $("whoBtn").addEventListener("click", openSheet);
   $("backBtn").addEventListener("click", openSheet);
   $("pClose").addEventListener("click", function(){ sheet.classList.remove("open"); });
 
-  $("editMineBtn").addEventListener("click", function(){
+  function fillMyForm(){
     var me = profiles[ME] || {};
-    $("pTitle").textContent = "بياناتي";
-    $("pAv").src = avatarOf(ME);
-    $("pName").textContent = nameOf(ME);
-    $("pAbout").textContent = me.about || "";
-    $("pAbout2").textContent = me.about || "—";
-    $("pPhone").textContent = me.phone || "—";
     $("fName").value = me.name || nameOf(ME);
     $("fAbout").value = me.about || "";
     $("fPhone").value = me.phone || "";
+  }
+  $("editMineBtn").addEventListener("click", function(){
+    pMode = "mine";
+    paintProfile();
+    fillMyForm();
     editBox.classList.add("on");
     $("editMineBtn").style.display = "none";
   });
@@ -828,8 +842,12 @@
       .then(function(rows){
         btn.disabled = false; newAvatar = null;
         profiles[ME] = (rows && rows[0]) || Object.assign({}, profiles[ME], row);
-        toast("اتحفظ"); editBox.classList.remove("on"); $("editMineBtn").style.display = "";
+        toast("اتحفظ");
+        editBox.classList.remove("on");
+        $("editMineBtn").style.display = "";
+        pMode = "mine";
         paintProfile(); paintHeader();
+        fillMyForm();
       }).catch(function(){ btn.disabled = false; toast("الحفظ فشل، جرب تاني"); });
   });
 
