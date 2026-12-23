@@ -307,12 +307,11 @@
     <img id="pAv" alt="">
     <div id="pName">…</div>
     <div id="pAbout"></div>
-    <div class="strip" id="storyStrip"></div>
     <div class="card"><div class="k">رقم الموبايل</div><div class="v" id="pPhone">—</div></div>
     <div class="card"><div class="k">نبذة</div><div class="v" id="pAbout2">—</div></div>
     <div class="card">
       <div class="k">إشعارات الرسايل</div>
-      <div class="v" id="pushState" style="font-size:13px;color:#9aa0a6">لسه مش مفعّلة</div>
+      <div class="v" id="pushState" style="font-size:13px;color:#9aa0a6">الإشعارات محتاجة تفعيل — لو مش شغالة هقولك</div>
       <div class="btnrow" style="justify-content:flex-start;margin-top:10px">
         <button class="btn small" id="pushBtn">شغّل الإشعارات</button>
       </div>
@@ -503,8 +502,6 @@
       var online = p.last_seen && (Date.now() - new Date(p.last_seen).getTime()) < 70000;
       sub.textContent = online ? "متصل الآن" : (p.about || "اضغط لعرض معلومات جهة الاتصال");
     }
-    var hasStory = stories.some(function(s){ return s.owner === o && new Date(s.expires_at) > new Date(); });
-    $("hAvWrap").className = "avwrap" + (hasStory ? " ring" : "");
     document.title = nameOf(o);
   }
 
@@ -561,7 +558,6 @@
     return api("wa_stories?select=*&order=created_at.asc").then(function(rows){
       stories = (rows||[]).filter(function(s){ return new Date(s.expires_at) > new Date(); });
       paintHeader();
-      if(sheet.classList.contains("open")) paintStoryStrip();
     }).catch(function(){});
   }
 
@@ -780,7 +776,6 @@
     $("pAbout").textContent = p.about || "";
     $("pAbout2").textContent = p.about || "—";
     $("pPhone").textContent = p.phone || "—";
-    paintStoryStrip();
   }
   function paintStoryStrip(){
     var o = OTHER, mine = stories.filter(function(s){ return s.owner === ME; }),
@@ -801,7 +796,6 @@
   function openSheet(){ editBox.classList.remove("on"); $("editMineBtn").style.display = ""; paintProfile(); sheet.classList.add("open"); }
   $("whoBtn").addEventListener("click", openSheet);
   $("backBtn").addEventListener("click", openSheet);
-  $("hAvWrap").addEventListener("click", function(e){ e.stopPropagation(); openViewer(OTHER); });
   $("pClose").addEventListener("click", function(){ sheet.classList.remove("open"); });
 
   $("editMineBtn").addEventListener("click", function(){
@@ -1333,6 +1327,12 @@
   }
   function enablePush(){
     if(!pushSupported()){ pushStatus("المتصفح ده مش بيدعم الإشعارات", false); return; }
+    fetch(SUPA + "/functions/v1/send-push", {method:"OPTIONS"}).then(function(r){
+      if(r.status === 404){ pushStatus("الإشعارات لسه مش متاحة — محتاجة تفعيل على السيرفر", false); return; }
+      doEnablePush();
+    }).catch(function(){ pushStatus("مفيش اتصال", false); });
+  }
+  function doEnablePush(){
     var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
     if(isIOS && !isStandalone()){
       pushStatus("على الآيفون: ضيف الموقع للشاشة الرئيسية الأول وبعدين شغّل الإشعارات", false);
@@ -1392,6 +1392,29 @@
     window.addEventListener("offline", function(){ $("net").classList.add("on"); });
   }
 
+  function setCookie(k, v, days){
+    try { document.cookie = k + "=" + encodeURIComponent(v) + ";path=/;max-age=" + (days*86400) + ";SameSite=Lax"; } catch(e){}
+  }
+  function getCookie(k){
+    try {
+      var m = document.cookie.match(new RegExp("(?:^|; )" + k + "=([^;]*)"));
+      return m ? decodeURIComponent(m[1]) : null;
+    } catch(e){ return null; }
+  }
+  function remember(k, v){
+    try { localStorage.setItem(k, v); } catch(e){}
+    setCookie(k, v, 365);
+  }
+  function recall(k){
+    var v = null;
+    try { v = localStorage.getItem(k); } catch(e){}
+    return v || getCookie(k);
+  }
+  function forget(k){
+    try { localStorage.removeItem(k); } catch(e){}
+    setCookie(k, "", -1);
+  }
+
   function setWho(who){
     ME = (who === "basma") ? "basma" : "ahmed";
     OTHER = (ME === "basma") ? "ahmed" : "basma";
@@ -1405,12 +1428,12 @@
   Array.prototype.forEach.call(document.querySelectorAll(".idcard"), function(card){
     card.addEventListener("click", function(){
       var who = card.getAttribute("data-who");
-      try { localStorage.setItem("wa_who_v1", who); } catch(e){}
+      remember("wa_who_v1", who);
       setWho(who); pick.classList.remove("on"); start();
     });
   });
   $("switchBtn").addEventListener("click", function(){
-    try { localStorage.removeItem("wa_who_v1"); } catch(e){}
+    forget("wa_who_v1");
     location.reload();
   });
 
@@ -1419,12 +1442,10 @@
     var TARGET = 56778789; // djb2 hash of the passcode
     function hash(s){ var h = 5381; for(var i=0;i<s.length;i++){ h = ((h<<5)+h+s.charCodeAt(i)) >>> 0; } return h; }
     var lock = $("lock");
-    var unlocked = false;
-    try { unlocked = localStorage.getItem(KEYNAME) === "1"; } catch(e){}
+    var unlocked = recall(KEYNAME) === "1";
     function afterUnlock(){
       lock.classList.add("hide");
-      var who = null;
-      try { who = localStorage.getItem("wa_who_v1"); } catch(e){}
+      var who = recall("wa_who_v1");
       if(who){ setWho(who); start(); } else { showPick(); }
     }
     if(unlocked){ afterUnlock(); return; }
@@ -1432,7 +1453,7 @@
     function tryOpen(){
       var v = ($("lkPass").value || "").trim();
       if(hash(v) === TARGET){
-        try { localStorage.setItem(KEYNAME, "1"); } catch(e){}
+        remember(KEYNAME, "1");
         afterUnlock();
       } else {
         $("lkErr").textContent = "الباسورد غلط";
