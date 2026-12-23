@@ -223,6 +223,40 @@
   .star-item .tx{flex:1;min-width:0}
   .star-item .tm{font-size:11.5px;color:var(--muted);margin-top:3px}
 
+
+  /* ---------- home (chat list) ---------- */
+  #home{position:fixed;inset:0;z-index:12;background:#0b0b0b;display:none;flex-direction:column;height:var(--vh,100dvh)}
+  #home.on{display:flex}
+  .h-top{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 2px}
+  .hbtn{width:44px;height:44px;border-radius:50%;background:#1b1b1b;border:0;color:#e9edef;display:grid;place-items:center;cursor:pointer}
+  .hbtn.green{background:#21c063;color:#06210f}
+  .h-title{font-size:28px;font-weight:700;margin:6px 16px 10px;text-align:right}
+  .h-search{margin:0 14px 12px;background:#1b1b1b;border-radius:14px;display:flex;align-items:center;gap:8px;padding:10px 14px}
+  .h-search input{flex:1;background:none;border:0;outline:none;color:#fff;font:inherit;font-size:15px}
+  .h-search input::placeholder{color:#8b8f92}
+  .h-chips{display:flex;gap:8px;padding:0 14px 12px;overflow-x:auto}
+  .chip2{flex:none;background:#1b1b1b;color:#d6dadd;border:0;border-radius:18px;padding:7px 14px;font:inherit;font-size:13px;cursor:pointer}
+  .chip2.on{background:#0d3b26;color:#4ade80}
+  .h-arch{display:flex;align-items:center;gap:8px;padding:10px 18px;color:#9aa0a6;font-size:14px;border-bottom:1px solid #151515}
+  .h-list{flex:1;overflow-y:auto}
+  .h-row{display:flex;align-items:center;gap:12px;padding:11px 14px;cursor:pointer;border-bottom:1px solid #111}
+  .h-row:active{background:#141414}
+  .h-row img{width:50px;height:50px;border-radius:50%;object-fit:cover;background:#222;flex:none}
+  .h-row .c{flex:1;min-width:0}
+  .h-row .top{display:flex;align-items:baseline;gap:8px}
+  .h-row .nm{font-weight:600;font-size:16px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .h-row .tm{font-size:11.5px;color:#8b8f92;flex:none}
+  .h-row .last{font-size:13.5px;color:#9aa0a6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+  .h-row .badge{background:#21c063;color:#06210f;font-size:11.5px;font-weight:700;border-radius:11px;padding:1px 7px;flex:none}
+  .h-tabs{display:flex;justify-content:space-around;align-items:center;background:#101010;padding:6px 0 calc(6px + env(safe-area-inset-bottom));border-top:1px solid #171717}
+  .h-tab{background:none;border:0;color:#8b8f92;display:flex;flex-direction:column;align-items:center;gap:3px;font:inherit;font-size:11px;cursor:pointer;padding:4px 6px;position:relative}
+  .h-tab.on{color:#fff}
+  .h-tab .pill{background:#1f1f1f;border-radius:16px;padding:3px 12px}
+  .h-tab.on .pill{background:#21c063}
+  .h-tab.on .pill svg{color:#06210f}
+  .h-tab .nbadge{position:absolute;top:-2px;left:4px;background:#21c063;color:#06210f;font-size:10px;font-weight:700;border-radius:9px;padding:0 5px}
+  .h-empty{padding:40px 24px;text-align:center;color:#6f767b;font-size:13.5px;line-height:1.7}
+
   /* identity picker */
   #pick{position:fixed;inset:0;background:#0a0a0a;z-index:85;display:none;flex-direction:column;
     align-items:center;justify-content:center;padding:30px}
@@ -239,6 +273,45 @@
 </style>
 </head>
 <body>
+
+<div id="home">
+  <div class="h-top">
+    <button class="hbtn" id="moreBtn" aria-label="المزيد">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+    </button>
+    <span class="grow"></span>
+    <button class="hbtn" id="camBtn" aria-label="كاميرا">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.7l1.3-2h6l1.3 2h1.7A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="11.5" cy="12.5" r="3.2"/></svg>
+    </button>
+    <button class="hbtn green" id="newChat" aria-label="محادثة جديدة">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+  </div>
+  <h1 class="h-title">الدردشات</h1>
+  <div class="h-search">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8b8f92" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input id="hSearch" type="text" placeholder="ابحث أو ابدأ محادثة">
+  </div>
+  <div class="h-chips" id="hChips">
+    <button class="chip2 on" data-f="all">الكل</button>
+    <button class="chip2" data-f="unread">غير مقروءة</button>
+    <button class="chip2" data-f="fav">المفضلة</button>
+    <button class="chip2" data-f="groups">المجموعات</button>
+  </div>
+  <div class="h-arch" id="hArch" style="display:none">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M3 7l2-3h14l2 3"/><path d="M10 12h4"/></svg>
+    <span>دردشات مؤرشفة</span><span class="grow"></span><span id="hArchN">0</span>
+  </div>
+  <div class="h-list" id="hList"></div>
+  <nav class="h-tabs">
+    <button class="h-tab" data-tab="you"><span class="pill"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg></span><span>أنت</span></button>
+    <button class="h-tab on" data-tab="chats"><span class="pill"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3c5 0 9 3.3 9 7.4S17 18 12 18c-1 0-2-.1-2.9-.4L5 20l1-3.4C4.1 15.2 3 13 3 10.4 3 6.3 7 3 12 3z"/></svg></span><span>الدردشات</span></button>
+    <button class="h-tab" data-tab="groups"><span class="pill"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9.5" r="2.6"/><path d="M2.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5"/><path d="M16 14.5c3 .3 5.5 2.4 5.5 5.5"/></svg></span><span>المجتمعات</span></button>
+    <button class="h-tab" data-tab="calls"><span class="pill"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg></span><span>المكالمات</span></button>
+    <button class="h-tab" data-tab="updates"><span class="pill"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9" stroke-dasharray="4 3"/><circle cx="12" cy="12" r="3.2"/></svg></span><span>التحديثات</span></button>
+  </nav>
+</div>
+
 <div id="lock">
   <div class="lk-ic">
     <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
@@ -511,6 +584,7 @@
       (rows||[]).forEach(function(p){ profiles[p.id] = p; });
       ensureMyProfile();
       paintHeader();
+      if(!chatOpen) renderHome();
       if(sheet.classList.contains("open")) paintProfile();
     }).catch(function(){});
   }
@@ -532,6 +606,7 @@
       var pend = msgs.filter(function(m){ return m.pending && !byId[m.id]; });
       msgs = rows.concat(pend).sort(function(a,b){ return new Date(a.created_at) - new Date(b.created_at); });
       render();
+      if(!chatOpen) renderHome();
       $("net").classList.remove("on");
       markIncoming();
     }).catch(function(){ $("net").classList.add("on"); });
@@ -547,7 +622,7 @@
       api("wa_messages?sender=eq."+OTHER+"&delivered_at=is.null",{method:"PATCH",headers:{Prefer:"return=minimal"},
         body:JSON.stringify({delivered_at:new Date().toISOString()})}).catch(function(){});
     }
-    if(read){
+    if(read && chatOpen){
       api("wa_messages?sender=eq."+OTHER+"&read_at=is.null",{method:"PATCH",headers:{Prefer:"return=minimal"},
         body:JSON.stringify({read_at:new Date().toISOString()})}).then(function(){
         msgs.forEach(function(m){ if(m.sender !== ME && !m.read_at) m.read_at = new Date().toISOString(); });
@@ -810,7 +885,7 @@
     sheet.classList.add("open");
   }
   $("whoBtn").addEventListener("click", openSheet);
-  $("backBtn").addEventListener("click", openSheet);
+  $("backBtn").addEventListener("click", function(){ showHome(); });
   $("pClose").addEventListener("click", function(){ sheet.classList.remove("open"); });
 
   function fillMyForm(){
@@ -1378,6 +1453,128 @@
     }).catch(function(){});
   }
   $("pushBtn").addEventListener("click", enablePush);
+
+  /* ---------- home / chat list ---------- */
+  var chatOpen = false, homeTab = "chats", homeFilter = "all", homeQuery = "", callsCache = null;
+
+  function lastMsg(){
+    for(var i = msgs.length - 1; i >= 0; i--){ if(!msgs[i].deleted_at) return msgs[i]; }
+    return msgs[msgs.length - 1] || null;
+  }
+  function previewOf(m){
+    if(!m) return "";
+    if(m.deleted_at) return "تم حذف الرسالة";
+    if(m.kind === "voice") return "رسالة صوتية" + (m.dur_ms ? " (" + fmtDur(m.dur_ms) + ")" : "");
+    if(m.kind === "image") return "صورة" + (m.body ? " · " + m.body : "");
+    if(m.kind === "video") return "فيديو" + (m.body ? " · " + m.body : "");
+    return m.body || "";
+  }
+  function unreadCount(){
+    return msgs.filter(function(m){ return m.sender !== ME && !m.read_at; }).length;
+  }
+  function shortTime(iso){
+    var d = new Date(iso), now = new Date();
+    if(dayKey(d) === dayKey(now)) return timeFmt.format(d);
+    if(dayKey(d) === dayKey(new Date(now.getTime() - 86400000))) return "أمس";
+    return new Intl.DateTimeFormat("ar-EG",{day:"numeric",month:"numeric",year:"2-digit",timeZone:TZ}).format(d);
+  }
+  function renderHome(){
+    if(!ME) return;
+    var list = $("hList");
+    if(homeTab === "chats"){
+      var lm = lastMsg(), un = unreadCount();
+      var show = true;
+      if(homeFilter === "unread" && un === 0) show = false;
+      if(homeFilter === "fav") show = false;
+      if(homeFilter === "groups") show = false;
+      if(homeQuery && nameOf(OTHER).toLowerCase().indexOf(homeQuery.toLowerCase()) < 0) show = false;
+      var html = "";
+      if(show){
+        html = "<div class='h-row' id='hRowChat'>" +
+          "<img src='" + avatarOf(OTHER) + "' alt=''>" +
+          "<div class='c'><div class='top'><span class='nm'>" + esc(nameOf(OTHER)) + "</span>" +
+          "<span class='tm'>" + (lm ? shortTime(lm.created_at) : "") + "</span></div>" +
+          "<div class='last'>" + esc(previewOf(lm)) + "</div></div>" +
+          (un ? "<span class='badge'>" + un + "</span>" : "") + "</div>";
+      } else {
+        html = "<div class='h-empty'>" + (homeFilter === "unread" ? "مفيش رسايل غير مقروءة" : homeFilter === "fav" ? "مفيش دردشات في المفضلة" : homeFilter === "groups" ? "مفيش مجموعات" : "مفيش نتايج") + "</div>";
+      }
+      list.innerHTML = html;
+      var row = $("hRowChat");
+      if(row) row.addEventListener("click", openChat);
+    }
+    else if(homeTab === "calls"){
+      list.innerHTML = "<div class='h-empty'>بنقرأ المكالمات…</div>";
+      api("wa_calls?select=*&order=created_at.desc&limit=30").then(function(rows){
+        var h = "";
+        (rows||[]).forEach(function(c){
+          var out = c.caller === ME;
+          var st = c.status === "ended" ? (c.ended_at ? "انتهت" : "") : c.status === "declined" ? "مرفوضة" : c.status === "active" ? "شغالة" : "لم يرد";
+          h += "<div class='h-row'><img src='" + avatarOf(out ? OTHER : c.caller) + "' alt=''>" +
+            "<div class='c'><div class='top'><span class='nm'>" + (out ? "صادرة" : "واردة") + " · " + (c.kind === "video" ? "فيديو" : "صوتية") + "</span>" +
+            "<span class='tm'>" + shortTime(c.created_at) + "</span></div>" +
+            "<div class='last'>" + st + "</div></div></div>";
+        });
+        if(!h) h = "<div class='h-empty'>مفيش مكالمات لسه</div>";
+        list.innerHTML = h;
+      }).catch(function(){ list.innerHTML = "<div class='h-empty'>مش قادر أجيب المكالمات</div>"; });
+    }
+    else if(homeTab === "you"){
+      var me = profiles[ME] || {};
+      list.innerHTML = "<div style='padding:22px 16px;text-align:center'>" +
+        "<img src='" + avatarOf(ME) + "' style='width:104px;height:104px;border-radius:50%;object-fit:cover'>" +
+        "<div style='font-size:20px;font-weight:600;margin-top:12px'>" + esc(nameOf(ME)) + "</div>" +
+        "<div style='color:#9aa0a6;font-size:13.5px;margin-top:4px'>" + esc(me.about || "اكتب بايو قصير عنك") + "</div>" +
+        "<div style='color:#6f767b;font-size:12.5px;margin-top:6px'>" + esc(me.phone || "مفيش رقم") + "</div>" +
+        "<div class='btnrow' style='margin-top:18px'>" +
+        "<button class='btn' id='youEdit'>تعديل بياناتي</button>" +
+        "<button class='btn small' id='youSwitch'>تبديل الحساب</button></div></div>";
+      $("youEdit").addEventListener("click", function(){ openSheet(); setTimeout(function(){ $("editMineBtn").click(); }, 60); });
+      $("youSwitch").addEventListener("click", function(){ forget("wa_who_v1"); location.reload(); });
+    }
+    else if(homeTab === "groups"){
+      list.innerHTML = "<div class='h-empty'>المجتمعات لسه مش متاحة — الشات ده بين اتنين بس.</div>";
+    }
+    else if(homeTab === "updates"){
+      list.innerHTML = "<div class='h-empty'>مفيش تحديثات. الستوري اتشال مؤقتًا.</div>";
+    }
+    var un = unreadCount();
+    $("hArch").style.display = "none";
+  }
+
+  function showHome(){
+    chatOpen = false;
+    $("app").style.display = "none";
+    $("home").classList.add("on");
+    renderHome();
+  }
+  function openChat(){
+    chatOpen = true;
+    $("home").classList.remove("on");
+    $("app").style.display = "flex";
+    render(true);
+    scrollBottom();
+    markIncoming();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll(".h-tab"), function(b){
+    b.addEventListener("click", function(){
+      homeTab = b.getAttribute("data-tab");
+      Array.prototype.forEach.call(document.querySelectorAll(".h-tab"), function(x){ x.classList.toggle("on", x === b); });
+      renderHome();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("#hChips .chip2"), function(b){
+    b.addEventListener("click", function(){
+      homeFilter = b.getAttribute("data-f");
+      Array.prototype.forEach.call(document.querySelectorAll("#hChips .chip2"), function(x){ x.classList.toggle("on", x === b); });
+      renderHome();
+    });
+  });
+  $("hSearch").addEventListener("input", function(){ homeQuery = this.value.trim(); renderHome(); });
+  $("newChat").addEventListener("click", openChat);
+  $("camBtn").addEventListener("click", function(){ toast("الكاميرا جوه الشات"); });
+  $("moreBtn").addEventListener("click", function(){ toast("الإعدادات جوه تاب «أنت»"); });
+
   /* ---------- boot ---------- */
   function fitViewport(){
     var vv = window.visualViewport;
@@ -1402,6 +1599,7 @@
     $("hAv").src = defAvatar(OTHER);
     paintHeader();
     loadProfiles(); loadMessages(); loadStories();
+    showHome();
     pingPresence({typing_until:null});
     setInterval(poll, 2500);
     setInterval(function(){ pingPresence(); }, 25000);
